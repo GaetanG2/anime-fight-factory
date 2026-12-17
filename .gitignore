@@ -1,0 +1,8 @@
+# Keep raw manga scans and heavy renders local only
+scans/
+renders/
+*.mp4
+*.mov
+*.zip
+.DS_Store
+Thumbs.db
