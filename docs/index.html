@@ -3,25 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>La Fabrique Anime V2 — Studio Combats & Scans Manga</title>
+  <title>La Fabrique Anime — Studio Combats & Scans Manga</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <!-- LOGIN GATE -->
   <div id="loginGate" class="login-gate">
     <div class="login-card">
-      <img class="login-avatar" src="assets/avatar-trio-goku-luffy-ichigo.jpg" alt="La Fabrique Anime" />
+      <img class="login-avatar" src="assets/demo-avatar.svg" alt="La Fabrique Anime" />
       <h1>🔐 La Fabrique Anime</h1>
-      <p class="login-sub">Accès privé créateur · Connecte-toi pour ouvrir ton studio</p>
+      <p class="login-sub">Connecte-toi à ton espace créateur privé ou explore le studio en mode démo.</p>
       <div id="loginError" class="login-error">Identifiant ou mot de passe incorrect.</div>
       <form id="loginForm" class="login-form">
         <div class="field">
           <label for="loginUser">Identifiant</label>
-          <input type="text" id="loginUser" autocomplete="username" placeholder="amahgaet" required />
+          <input type="text" id="loginUser" autocomplete="username" placeholder="Nom d'utilisateur" required />
         </div>
         <div class="field">
           <label for="loginPass">Mot de passe</label>
-          <input type="password" id="loginPass" autocomplete="current-password" placeholder="••••••••••••" required />
+          <div class="password-wrap">
+            <input type="password" id="loginPass" autocomplete="current-password" placeholder="Mot de passe" required />
+            <button type="button" class="eye-toggle" onclick="togglePasswordVisibility('loginPass', this)" aria-label="Afficher ou masquer le mot de passe" title="Afficher / masquer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
         </div>
         <label class="check-item" style="margin-bottom:14px;">
           <input type="checkbox" id="loginRemember" checked />
@@ -29,7 +34,10 @@
         </label>
         <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;">Déverrouiller La Fabrique →</button>
       </form>
-      <p class="muted mt-12" style="font-size:0.75rem;">Protection SHA-256 · Base locale <code>auth-db.js</code></p>
+
+      <div class="login-divider">ou découvrir l'interface</div>
+      <button type="button" class="btn btn-violet" style="width:100%;padding:11px;" onclick="enterDemoMode()">👀 Mode Démo (Visiteur)</button>
+      <p class="muted mt-12" style="font-size:0.74rem;">Le mode démo affiche uniquement des templates génériques — aucun projet privé n'est visible.</p>
     </div>
   </div>
 
@@ -38,10 +46,10 @@
     <!-- SIDEBAR -->
     <aside class="sidebar">
       <div class="brand-box">
-        <img class="brand-avatar" src="assets/avatar-trio-goku-luffy-ichigo.jpg" alt="Avatar chaîne" />
+        <img id="sidebarAvatar" class="brand-avatar" src="assets/demo-avatar.svg" alt="Avatar chaîne" />
         <div>
-          <div class="brand-title" id="sidebarBrandName">KanonClash</div>
-          <div class="brand-sub" id="sidebarBrandHandle">@kanonclash</div>
+          <div class="brand-title" id="sidebarBrandName">Studio</div>
+          <div class="brand-sub" id="sidebarBrandHandle">@studio</div>
         </div>
       </div>
 
@@ -54,21 +62,31 @@
         <button class="nav-btn" data-tab="publish"><span class="step-num">5</span> Export, Crédits & Post</button>
       </nav>
 
-      <div class="nav-section-label">Gestion</div>
-      <nav class="nav-list">
-        <button class="nav-btn" data-tab="security">🔐 Sécurité & Sauvegarde</button>
-      </nav>
+      <div id="sidebarManageWrap">
+        <div class="nav-section-label">Gestion</div>
+        <nav class="nav-list">
+          <button class="nav-btn" data-tab="security">🔐 Sécurité & Sauvegarde</button>
+        </nav>
+      </div>
 
       <div class="sidebar-footer">
-        <div class="mini-pill"><span>Combat actif</span><strong id="sideActiveFight" style="max-width:115px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Moro</strong></div>
+        <div class="mini-pill"><span>Combat actif</span><strong id="sideActiveFight" style="max-width:115px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">—</strong></div>
         <div class="mini-pill"><span>Planches retenues</span><strong id="sideKeptScans">0</strong></div>
-        <div class="mini-pill"><span>Connecté</span><strong id="sideUser">amahgaet</strong></div>
-        <button class="btn btn-sm btn-danger mt-12" onclick="logout()">🚪 Se déconnecter</button>
+        <div class="mini-pill"><span>Mode</span><strong id="sideUser">Visiteur</strong></div>
+        <button class="btn btn-sm btn-danger mt-12" id="btnLogout" onclick="logout()">🚪 Se déconnecter</button>
       </div>
     </aside>
 
     <!-- MAIN WORKSPACE -->
     <main class="main">
+      <!-- DEMO BANNER -->
+      <div id="demoBanner" class="demo-banner">
+        <div>
+          <strong>👀 Mode Démo Visiteur</strong> — Tu explores la plateforme avec des <strong>templates génériques</strong>. Les vrais projets, scripts et idées du créateur sont verrouillés.
+        </div>
+        <button class="btn btn-sm btn-primary" onclick="logout()">🔐 Connexion Créateur</button>
+      </div>
+
       <!-- TOP 5-STEP PIPELINE BAR -->
       <div class="pipeline-bar" role="navigation" aria-label="Étapes de production">
         <button class="pipe-step active" data-tab="branding" onclick="switchTab('branding')">
@@ -77,7 +95,7 @@
         </button>
         <button class="pipe-step" data-tab="backlog" onclick="switchTab('backlog')">
           <span class="step-num">2</span>
-          <div>Combat<small>10 Animés & ID</small></div>
+          <div>Combat<small>Catalogue & ID</small></div>
         </button>
         <button class="pipe-step" data-tab="scans" onclick="switchTab('scans')">
           <span class="step-num">3</span>
@@ -98,7 +116,7 @@
         <div class="page-header">
           <div>
             <h1>1. Ma Chaîne TikTok (puis YouTube)</h1>
-            <p>Configure ton identité en 2 minutes : nom de chaîne, photo de profil Goku/Luffy/Ichigo, bio et objectif abonnés.</p>
+            <p>Configure l'identité de la chaîne : nom, photo de profil, bio et suivi de croissance abonnés.</p>
           </div>
           <button class="btn btn-primary" onclick="switchTab('backlog')">Étape 2 : Choisir le combat →</button>
         </div>
@@ -137,11 +155,11 @@
           </div>
 
           <div class="card">
-            <h2>📲 Aperçu Live de ton Profil TikTok</h2>
+            <h2>📲 Aperçu Live du Profil TikTok</h2>
             <div class="tiktok-phone">
-              <img class="tiktok-avatar" src="assets/avatar-trio-goku-luffy-ichigo.jpg" alt="Avatar Goku Luffy Ichigo" />
-              <div class="tiktok-handle" id="previewName">KanonClash</div>
-              <div class="muted" id="previewHandle">@kanonclash</div>
+              <img id="tiktokAvatarImg" class="tiktok-avatar" src="assets/demo-avatar.svg" alt="Avatar chaîne" />
+              <div class="tiktok-handle" id="previewName">Studio</div>
+              <div class="muted" id="previewHandle">@studio</div>
               <div class="tiktok-stats">
                 <div><strong>0</strong><span>Suivis</span></div>
                 <div><strong id="previewFollowers">0</strong><span>Abonnés</span></div>
@@ -154,23 +172,23 @@
               </div>
             </div>
             <div class="btn-row mt-12" style="justify-content:center;">
-              <a class="btn btn-primary" href="assets/avatar-trio-goku-luffy-ichigo.jpg" download="avatar-goku-luffy-ichigo.jpg">⬇ Télécharger Avatar</a>
+              <a id="btnDownloadAvatar" class="btn btn-primary" href="assets/demo-avatar.svg" download="avatar-chaine.svg">⬇ Télécharger Avatar</a>
               <button class="btn" onclick="copyActiveBio()">📋 Copier la Bio</button>
             </div>
           </div>
         </div>
 
         <div class="step-footer">
-          <span class="muted">Une fois ton profil prêt, passe au choix de ton premier combat.</span>
+          <span class="muted">Une fois le profil configuré, passe au choix du combat.</span>
           <button class="btn btn-primary" onclick="switchTab('backlog')">Étape 2 : Choisir le Combat →</button>
         </div>
       </section>
 
-      <!-- ÉTAPE 2 : CHOISIR LE COMBAT (10 ANIMÉS & BACKLOG) -->
+      <!-- ÉTAPE 2 : CHOISIR LE COMBAT -->
       <section id="view-backlog" class="view">
         <div class="page-header">
           <div>
-            <h1>2. Choisir le Combat (10 Animés & Backlog)</h1>
+            <h1>2. Choisir le Combat (Catalogue & Backlog)</h1>
             <p>Clique sur <strong>« Sélectionner »</strong> pour travailler sur un combat dans les étapes 3, 4 et 5.</p>
           </div>
           <div class="btn-row">
@@ -185,10 +203,10 @@
         </div>
 
         <details class="collapsible">
-          <summary>🏆 Voir les 10 animés sélectionnés (+ Ajouter un nouveau combat)</summary>
+          <summary>🏆 Voir les catégories sélectionnées (+ Ajouter un nouveau combat)</summary>
           <div class="grid-3 mb-12" id="animeChipsGrid"></div>
           <div class="grid-4 mt-12">
-            <input type="text" id="newFightTitle" placeholder="Ex : Hisoka vs Chrollo (Ch. 351-353)" />
+            <input type="text" id="newFightTitle" placeholder="Ex : Duel Épéiste A vs Épéiste B" />
             <select id="newFightAnime"></select>
             <select id="newFightMode">
               <option value="scans">📚 Mode Scans Manga</option>
@@ -203,7 +221,7 @@
 
         <div class="step-footer">
           <button class="btn" onclick="switchTab('branding')">← Étape 1 : Chaîne</button>
-          <button class="btn btn-primary" onclick="switchTab('scans')">Étape 3 : Importer mes Chapitres Scans →</button>
+          <button class="btn btn-primary" onclick="switchTab('scans')">Étape 3 : Importer des Chapitres Scans →</button>
         </div>
       </section>
 
@@ -225,11 +243,11 @@
           <div class="grid-2" style="align-items:center;">
             <div>
               <h2>📚 Importer un ou plusieurs chapitres de scans</h2>
-              <p class="muted mb-12">Nomme le chapitre (ex. <code>Chapitre 62</code> ou <code>Ch.351</code>) puis sélectionne toutes les 20 pages d'un coup (ou glisse-les ici). Tu peux répéter pour importer 2 ou 3 chapitres.</p>
+              <p class="muted mb-12">Nomme le chapitre (ex. <code>Chapitre 1</code>) puis sélectionne toutes les 20 pages d'un coup (ou glisse-les ici). Répète pour 2 ou 3 chapitres.</p>
               <div class="btn-row">
                 <input type="text" id="chapterLabelInput" value="Chapitre 1" style="width:155px;" placeholder="Nom chapitre" />
                 <button class="btn btn-primary" onclick="document.getElementById('chapterFilesInput').click()">📂 Importer les pages (20+)</button>
-                <button class="btn btn-sm" onclick="loadSamplePilotScans()">✨ Charger démo Pilote Moro</button>
+                <button class="btn btn-sm" onclick="loadSampleScans()">✨ Charger exemple démo</button>
                 <button class="btn btn-sm btn-danger" onclick="clearAllScans()">🗑 Tout vider</button>
               </div>
               <input type="file" id="chapterFilesInput" accept="image/*" multiple style="display:none;" onchange="handleChapterUpload(this)" />
@@ -237,7 +255,7 @@
             <div class="chapter-dropzone" id="chapterDropzone" onclick="document.getElementById('chapterFilesInput').click()">
               <div style="font-size:1.6rem;">📥</div>
               <strong>Glisse tes 20–60 planches de manga ici</strong>
-              <div class="muted" style="font-size:0.8rem;">JPG, PNG, WEBP · Triées automatiquement par ordre de page</div>
+              <div class="muted" style="font-size:0.8rem;">JPG, PNG, WEBP · Reste 100 % local dans ton navigateur</div>
             </div>
           </div>
         </div>
@@ -261,11 +279,10 @@
                 <option value="ai">🤖 Proposées par l'IA</option>
                 <option value="rejected">❌ Écartées</option>
               </select>
-              <button class="btn btn-sm btn-violet" onclick="acceptAllAIProposals()">✅ Valider toutes les propositions IA</button>
+              <button class="btn btn-sm btn-violet" onclick="acceptAllAIProposals()">✅ Valider les propositions IA</button>
             </div>
           </div>
 
-          <!-- Scan Cards Grid -->
           <div id="scanGalleryGrid" class="scan-grid"></div>
         </div>
 
@@ -273,19 +290,17 @@
         <div class="grid-studio mt-18">
           <div class="card">
             <h2>🎬 Séquence Validée du Combat (Ordre Chronologique)</h2>
-            <p class="muted mb-12">Utilise <code>◀</code> et <code>▶</code> pour ajuster la logique du combat. Cette séquence génère automatiquement ton découpage <code>PLAN 1..N</code> à l'étape 4 !</p>
-            <div id="validatedTimeline" class="timeline-strip">
-              <div class="muted" style="padding:18px;">Aucune planche retenue pour l'instant. Clique sur <strong>✅ Garder</strong> sur les meilleures pages ci-dessus.</div>
-            </div>
+            <p class="muted mb-12">Utilise <code>◀</code> et <code>▶</code> pour ajuster la logique du combat. Cette séquence génère automatiquement le découpage <code>PLAN 1..N</code> à l'étape 4 !</p>
+            <div id="validatedTimeline" class="timeline-strip"></div>
             <div class="btn-row mt-12">
               <button class="btn btn-primary" onclick="sendTimelineToStudio()">⚡ Envoyer cette séquence vers le Script (Étape 4) →</button>
-              <button class="btn" onclick="copyScanManifestForAI()">📋 Copier ma validation pour Antigravity</button>
+              <button class="btn" onclick="copyScanManifestForAI()">📋 Copier ma validation pour l'IA</button>
             </div>
           </div>
 
           <div class="card">
             <h2>🧩 Planche Start-Frame Auto-Assemblable</h2>
-            <p class="muted mb-12">Assigne les rôles <strong>Perso A</strong>, <strong>Perso B</strong>, <strong>Perso C</strong> et <strong>Arène</strong> sur tes planches retenues -> la planche PNG s'assemble toute seule ci-dessous !</p>
+            <p class="muted mb-12">Assigne les rôles <strong>Perso A</strong>, <strong>Perso B</strong>, <strong>Perso C</strong> et <strong>Arène</strong> sur tes planches retenues -> la planche PNG s'assemble ci-dessous !</p>
             <div class="grid-2 mb-12">
               <select id="plRatio" onchange="renderPlancheFromScans()">
                 <option value="16:9">16:9 Widescreen (1920 × 1080)</option>
@@ -301,7 +316,7 @@
             </div>
             <div class="btn-row mt-12">
               <button class="btn btn-primary" onclick="downloadPlanchePng()">⬇ Télécharger Planche PNG</button>
-              <button class="btn btn-sm" onclick="loadDemoPlanche()">✨ Voir Planche Pilote Moro</button>
+              <button class="btn btn-sm" id="btnLoadPilotPlanche" onclick="loadDemoPlanche()">✨ Voir aperçu planche</button>
             </div>
           </div>
         </div>
@@ -317,15 +332,10 @@
         <div class="page-header">
           <div>
             <h1>4. Script & Prompt Vidéo (Prêt à coller)</h1>
-            <p>Choisis ta plateforme cible, vérifie le découpage chronométré et copie ton prompt en 1 clic.</p>
+            <p>Choisis la plateforme cible, ajuste le découpage chronométré et copie ton prompt structuré en 1 clic.</p>
           </div>
           <div class="btn-row">
-            <select id="presetSelect" style="width:auto;" onchange="loadStudioPreset(this.value)">
-              <option value="ep01-moro">🔥 Pilote #01 : Goku UI & Vegeta UE vs Moro</option>
-              <option value="ep02-gojo-goku">⚡ #02 : Gojo Satoru vs Goku</option>
-              <option value="ep03-hisoka-chrollo">🃏 #03 : Hisoka vs Chrollo (Scans HxH)</option>
-              <option value="custom">✨ Combat personnalisé / OC</option>
-            </select>
+            <select id="presetSelect" style="width:auto;" onchange="loadStudioPreset(this.value)"></select>
             <button class="btn btn-primary" onclick="copyCompiledPrompt()">📋 Copier le Prompt</button>
           </div>
         </div>
@@ -337,7 +347,7 @@
               <div class="field">
                 <label>Plateforme cible</label>
                 <select id="stPlatform" onchange="onPlatformChange()">
-                  <option value="kling-direct">🎬 Kling AI Direct (6,50 € · 660 cr)</option>
+                  <option value="kling-direct">🎬 Kling AI Direct (Kling 4.5 · 660 cr)</option>
                   <option value="dreamina">✨ Dreamina (Seedance 2.5 / 2.0)</option>
                   <option value="higgsfield">⚡ Higgsfield (Kling 4.5 · 45s)</option>
                 </select>
@@ -345,7 +355,7 @@
               <div class="field">
                 <label>Durée & Ratio</label>
                 <div style="display:flex;gap:6px;">
-                  <input type="number" id="stDuration" min="5" max="45" value="10" style="width:72px;" oninput="compilePrompt()" />
+                  <input type="number" id="stDuration" min="5" max="45" value="15" style="width:72px;" oninput="compilePrompt()" />
                   <select id="stRatio" onchange="compilePrompt()">
                     <option value="16:9">16:9</option>
                     <option value="9:16">9:16</option>
@@ -433,18 +443,18 @@
         <div class="page-header">
           <div>
             <h1>5. Export FFmpeg, Suivi Crédits & Publication TikTok</h1>
-            <p>Finalise ta vidéo rendue, suis ton solde de crédits et copie ta légende + ton commentaire épinglé viral.</p>
+            <p>Finalise la vidéo rendue, suis le solde de crédits et copie la légende + le commentaire épinglé.</p>
           </div>
         </div>
 
         <div class="grid-2">
           <div class="card card-highlight">
-            <h2>💰 Mon Budget Crédits Actuel</h2>
+            <h2>💰 Budget Crédits Vidéo</h2>
             <div class="grid-2 mb-12">
               <div class="field">
                 <label>Plateforme active</label>
                 <select id="creditPlatform" onchange="saveCreditSettings()">
-                  <option value="kling">Kling AI Standard (660 cr / ~6,50 €)</option>
+                  <option value="kling">Kling AI Standard (660 cr · 6,99 $ 1er mois)</option>
                   <option value="dreamina">Dreamina (Seedance)</option>
                   <option value="higgsfield">Higgsfield (Kling 4.5)</option>
                 </select>
@@ -455,12 +465,12 @@
               </div>
             </div>
             <div class="btn-row">
-              <button class="btn btn-sm" onclick="adjustCredits(-50)">-50 cr</button>
-              <button class="btn btn-sm" onclick="adjustCredits(-100)">-100 cr</button>
-              <button class="btn btn-sm" onclick="adjustCredits(-185)">-185 cr (Seedance 2.5)</button>
+              <button class="btn btn-sm" onclick="adjustCredits(-60)">-60 cr (15s 480p)</button>
+              <button class="btn btn-sm" onclick="adjustCredits(-120)">-120 cr (30s 480p)</button>
+              <button class="btn btn-sm" onclick="adjustCredits(-225)">-225 cr (15s 1080p)</button>
               <button class="btn btn-sm" onclick="setCredits(660)">Reset 660 cr</button>
             </div>
-            <p class="muted mt-12">💡 <strong>Règle d'or :</strong> fais toujours un premier test court / basse résolution avant le rendu HD final, et résilie l'abonnement test juste après souscription si tu veux tester sans renouvellement automatique.</p>
+            <p class="muted mt-12">💡 <strong>Tarifs Kling 4.5 Preview (`kling.ai`) :</strong> 480p Draft = <code>4 cr/s</code> (30s = 120 cr) · 1080p = <code>15 cr/s</code> (30s = 450 cr), avec promos abonnés jusqu'à -50 %.</p>
           </div>
 
           <div class="card">
@@ -482,7 +492,6 @@
 
         <div class="card mt-18">
           <h2>🎞️ Post-Traitement Automatique FFmpeg (Trim 0,55s + Cadre 9:16 + Filigrane)</h2>
-          <p class="muted mb-12">Lance cette commande PowerShell dans ton workspace après avoir téléchargé ta vidéo dans <code>renders\raw\ep01.mp4</code> :</p>
           <pre class="code-output" id="ffmpegCmdBox"></pre>
           <div class="btn-row mt-12">
             <button class="btn btn-primary" onclick="copyText(document.getElementById('ffmpegCmdBox').textContent, 'Commande PowerShell copiée !')">📋 Copier la commande</button>
@@ -495,30 +504,35 @@
         </div>
       </section>
 
-      <!-- SÉCURITÉ & SAUVEGARDE -->
+      <!-- SÉCURITÉ & SAUVEGARDE (Créateur uniquement) -->
       <section id="view-security" class="view">
         <div class="page-header">
           <div>
-            <h1>🔐 Sécurité, Identifiant & Sauvegarde</h1>
-            <p>Gère ton accès privé à La Fabrique et synchronise tes données avec ton workspace Antigravity.</p>
+            <h1>🔐 Sécurité, Coffre Chiffré & Sauvegarde</h1>
+            <p>Modifie ton identifiant/mot de passe (re-chiffre automatiquement tes données privées) et gère tes sauvegardes JSON.</p>
           </div>
         </div>
 
         <div class="grid-2">
           <div class="card">
             <h2>🔑 Changer mon Identifiant / Mot de Passe</h2>
-            <p class="muted mb-12">Génère un nouveau hash SHA-256 pour ta base <code>docs/auth-db.js</code> (appliqué immédiatement ici + prêt à sauvegarder sur GitHub).</p>
+            <p class="muted mb-12">Re-chiffre ton coffre privé dans un nouveau <code>docs/auth-db.js</code> sans jamais exposer ton identifiant ni tes idées en clair.</p>
             <div class="field">
               <label>Nouvel identifiant</label>
-              <input type="text" id="secNewUser" value="amahgaet" />
+              <input type="text" id="secNewUser" placeholder="Nouvel identifiant" />
             </div>
             <div class="field">
               <label>Nouveau mot de passe</label>
-              <input type="password" id="secNewPass" placeholder="Choisis un mot de passe fort" />
+              <div class="password-wrap">
+                <input type="password" id="secNewPass" placeholder="Mot de passe fort (8+ caractères)" />
+                <button type="button" class="eye-toggle" onclick="togglePasswordVisibility('secNewPass', this)" aria-label="Afficher ou masquer le mot de passe" title="Afficher / masquer">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
             </div>
-            <button class="btn btn-primary" onclick="updateAuthCredentials()">🔐 Générer & Appliquer</button>
+            <button class="btn btn-primary" onclick="updateAuthCredentials()">🔐 Re-chiffrer & Appliquer</button>
             <div id="secAuthExportWrap" style="display:none;" class="mt-12">
-              <label class="stat-label">Nouveau contenu de <code>docs/auth-db.js</code> (à copier pour GitHub) :</label>
+              <label class="stat-label">Nouveau fichier <code>docs/auth-db.js</code> (à remplacer puis pousser sur GitHub) :</label>
               <pre class="code-output mt-12" id="secAuthCode"></pre>
               <button class="btn btn-sm mt-12" onclick="copyText(document.getElementById('secAuthCode').textContent, 'auth-db.js copié !')">📋 Copier auth-db.js</button>
             </div>
@@ -526,15 +540,15 @@
 
           <div class="card">
             <h2>💾 Sauvegarde & Synchro Antigravity</h2>
-            <p class="muted mb-12">Exporte tes combats, ton branding et tes statuts en JSON, ou réimporte un fichier mis à jour par Antigravity.</p>
+            <p class="muted mb-12">Exporte tes combats, ton branding et tes statuts en JSON, ou réimporte un fichier mis à jour.</p>
             <div class="btn-row">
               <button class="btn btn-primary" id="btnExportJson">💾 Exporter factory-data.json</button>
               <label class="btn" for="inputImportJson" style="margin:0;">📂 Importer JSON</label>
               <input type="file" id="inputImportJson" accept=".json" style="display:none;" />
             </div>
             <div class="card mt-18" style="background:var(--bg-input);padding:12px;">
-              <strong>ℹ️ Rappel Confidentialité GitHub Pages</strong>
-              <p class="muted mt-12">Ne dépose jamais de clés API ni de mots de passe en clair dans le dépôt GitHub. Tes scans importés dans l'Étape 3 restent uniquement en mémoire locale dans ton navigateur (jamais envoyés sur internet).</p>
+              <strong>🛡️ Confidentialité Mode Démo</strong>
+              <p class="muted mt-12">Aucun nom d'utilisateur ni idée réelle n'est présent dans <code>demo-data.js</code> ou <code>index.html</code>. Tout ton catalogue créateur est stocké chiffré dans <code>auth-db.js</code>.</p>
             </div>
           </div>
         </div>
@@ -558,11 +572,11 @@
   <div id="aiSelectModal" class="modal-backdrop" onclick="if(event.target===this) closeAISelectionModal()">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h3 style="margin:0;">🤖 Importer une proposition de sélection IA (Antigravity)</h3>
+        <h3 style="margin:0;">🤖 Importer une proposition de sélection IA</h3>
         <button class="btn btn-sm" onclick="closeAISelectionModal()">✕</button>
       </div>
-      <p class="muted mb-12">Colle ici le bloc JSON de sélection que je t'ai proposé dans Antigravity après analyse de tes chapitres. Toutes les planches proposées passeront en violet <strong>🤖 Proposée IA</strong> pour que tu puisses les valider, modifier ou rejeter en 1 clic.</p>
-      <textarea id="aiSelectJsonInput" rows="8" placeholder='[{"index": 1, "role": "fighterA", "note": "Design net de Hisoka"}, {"index": 5, "role": "action", "note": "Attaque Bungee Gum"}]'></textarea>
+      <p class="muted mb-12">Colle ici le bloc JSON de sélection proposé après analyse de tes chapitres. Toutes les planches proposées passeront en violet <strong>🤖 Proposée IA</strong> pour validation en 1 clic.</p>
+      <textarea id="aiSelectJsonInput" rows="8" placeholder='[{"index": 1, "role": "fighterA", "note": "Design combattant A"}, {"index": 5, "role": "action", "note": "Impact clé"}]'></textarea>
       <div class="btn-row mt-12">
         <button class="btn btn-primary" onclick="applyAISelectionJson()">Appliquer la proposition IA</button>
         <button class="btn" onclick="closeAISelectionModal()">Annuler</button>
@@ -573,7 +587,7 @@
   <div id="toast" class="toast">OK</div>
 
   <script src="auth-db.js"></script>
-  <script src="data.js"></script>
+  <script src="demo-data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
